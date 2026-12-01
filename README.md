@@ -7,9 +7,18 @@ A curated, versioned prompt library for common AI workflows. The repository incl
 - A small CLI for discovery and templating.
 - Tests and contributor documentation to keep prompts high quality.
 
+## Install
+
+```bash
+git clone https://github.com/VpkDevs/prompt-library.git
+cd prompt-library
+pip install .          # installs the `ai-prompts` command (Python 3.10+)
+```
+
 ## Quick start
 
 ```bash
+ai-prompts list                      # after install
 python -m ai_prompt_library list
 python -m ai_prompt_library show summarize_meeting
 python -m ai_prompt_library render summarize_meeting --var audience="executives" --var transcript="..."
@@ -27,6 +36,26 @@ Prompts live in [`prompts/library.json`](prompts/library.json). Each prompt incl
 - `variables`: template inputs with descriptions and examples
 - `template`: prompt text using `{variable}` placeholders
 - `best_practices`: usage guidance
+
+## Project structure
+
+```
+ai_prompt_library/   Python package (loader, search, render, validate, CLI)
+prompts/library.json Prompt catalog
+scripts/             Validation helpers
+tests/               pytest suite
+docs/                Extra documentation
+```
+
+## Roadmap
+
+- More prompt categories and per-prompt versioning
+- Export to other formats (Markdown, CSV)
+- Publish to PyPI
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
 
 ## Development
 
