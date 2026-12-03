@@ -1,0 +1,213 @@
+[
+  {
+    "id": "summarize_meeting",
+    "title": "Summarize a Meeting Transcript",
+    "category": "productivity",
+    "description": "Create a crisp meeting summary with decisions, owners, risks, and follow-up actions.",
+    "tags": [
+      "meeting",
+      "summary",
+      "actions",
+      "operations"
+    ],
+    "variables": [
+      {
+        "name": "audience",
+        "description": "Who will read the summary.",
+        "example": "executives"
+      },
+      {
+        "name": "transcript",
+        "description": "Raw meeting transcript or notes.",
+        "example": "Alice: ..."
+      }
+    ],
+    "template": "You are an expert operations chief of staff. Summarize the following meeting for {audience}.\n\nReturn:\n1. Executive summary\n2. Decisions made\n3. Action items with owners and due dates\n4. Open questions\n5. Risks or blockers\n\nTranscript:\n{transcript}",
+    "best_practices": [
+      "Keep action items specific and attributable.",
+      "Flag missing owners or dates instead of inventing them."
+    ]
+  },
+  {
+    "id": "code_review",
+    "title": "Structured Code Review",
+    "category": "engineering",
+    "description": "Review a code diff for correctness, maintainability, security, and test coverage.",
+    "tags": [
+      "code",
+      "review",
+      "security",
+      "testing"
+    ],
+    "variables": [
+      {
+        "name": "language",
+        "description": "Primary programming language or stack.",
+        "example": "Python"
+      },
+      {
+        "name": "diff",
+        "description": "Code diff to review.",
+        "example": "diff --git ..."
+      }
+    ],
+    "template": "Act as a senior {language} reviewer. Review this diff and prioritize findings by severity.\n\nFocus on correctness, edge cases, security, maintainability, and missing tests. Quote only the minimum code needed to identify issues. If there are no blocking issues, say so and suggest optional improvements.\n\nDiff:\n{diff}",
+    "best_practices": [
+      "Separate blocking defects from suggestions.",
+      "Prefer actionable feedback over style-only comments."
+    ]
+  },
+  {
+    "id": "customer_interview_synthesis",
+    "title": "Customer Interview Synthesis",
+    "category": "research",
+    "description": "Extract themes, evidence, objections, and product opportunities from customer interviews.",
+    "tags": [
+      "research",
+      "customers",
+      "product",
+      "insights"
+    ],
+    "variables": [
+      {
+        "name": "segment",
+        "description": "Customer segment being analyzed.",
+        "example": "mid-market finance teams"
+      },
+      {
+        "name": "notes",
+        "description": "Interview notes or transcript excerpts.",
+        "example": "Participant A said ..."
+      }
+    ],
+    "template": "You are a rigorous product researcher analyzing interviews from {segment}.\n\nUse the notes below to produce:\n- Top recurring needs\n- Jobs to be done\n- Pain points with supporting evidence\n- Buying objections\n- Product opportunities\n- Confidence level and evidence gaps\n\nDo not overgeneralize beyond the provided evidence.\n\nNotes:\n{notes}",
+    "best_practices": [
+      "Tie each insight to evidence.",
+      "Call out low-confidence conclusions explicitly."
+    ]
+  },
+  {
+    "id": "prompt_second_pass",
+    "title": "Turn a Rough Idea into a Build Prompt",
+    "category": "prompt engineering",
+    "description": "Turn a vague request into a copy-ready directive with a strong second pass.",
+    "tags": [
+      "build",
+      "prompt",
+      "improve",
+      "agent"
+    ],
+    "variables": [
+      {
+        "name": "brief",
+        "description": "Rough request, in the requester’s own words.",
+        "example": "Build a tool that helps solo sellers prepare better product listings.",
+        "required": true
+      },
+      {
+        "name": "constraints",
+        "description": "Known tech, access, deadlines, and non-goals.",
+        "example": "Mobile first; no paid services; deliver a tested first milestone.",
+        "required": false
+      }
+    ],
+    "template": "Write an implementation prompt for the following request. Do not execute it.\n\nRough request:\n{brief}\n\nKnown constraints:\n{constraints}\n\nFirst clarify the outcome, user, and most consequential unknowns. Draft a realistic, buildable directive: deliverable, scope and non-goals, context to inspect, execution sequence, tests with observable acceptance criteria, and exact evidence to return. Mark assumptions explicitly; ask only questions that materially change the solution.\n\nThen reconsider the idea itself. Where the initial concept is generic or addresses the wrong problem, strengthen it without assuming missing constraints away. Check that a coding agent could run the prompt without inventing success. Return a short rationale followed by one paste-ready directive.",
+    "best_practices": [
+      "Separate the requested outcome from implementation guesses.",
+      "Prefer observable tests over quality adjectives."
+    ]
+  },
+  {
+    "id": "brainstorm_beyond_obvious",
+    "title": "Break Out of Obvious Brainstorming",
+    "category": "ideation",
+    "description": "Generate distinct concepts, pressure-test them, and upgrade the strongest ideas.",
+    "tags": [
+      "brainstorm",
+      "creative",
+      "concept",
+      "game"
+    ],
+    "variables": [
+      {
+        "name": "brief",
+        "description": "The concept or problem to explore.",
+        "example": "Make an infinitely replayable arcade action game with deep build expression.",
+        "required": true
+      },
+      {
+        "name": "constraints",
+        "description": "What must stay true, or what ideas to avoid.",
+        "example": "Easy to start, hard to master; avoid disguising passive upgrades as meaningful choice.",
+        "required": false
+      }
+    ],
+    "template": "Treat this as two rounds of product ideation.\n\nBrief:\n{brief}\n\nConstraints:\n{constraints}\n\nRound 1: Identify the promise the user actually cares about, then generate twelve distinct concepts across different mechanisms. Each concept needs a concrete user moment, not just a feature name. Group, de-duplicate, and reject shallow variations.\n\nRound 2: Pressure-test the best four against feasibility, originality, likely failure modes, and what can be prototyped cheaply. Combine or transform the best ideas into three improved candidates. For each, describe the signature moment, tradeoffs, smallest test, and evidence that would make you drop it. Name your pick and why.",
+    "best_practices": [
+      "Push for distinct mechanics rather than differently branded copies.",
+      "Make the failure modes concrete."
+    ]
+  },
+  {
+    "id": "release_readiness",
+    "title": "Audit a Release Without Guesswork",
+    "category": "engineering",
+    "description": "Distinguish verified release behavior from untested claims and turn blockers into work.",
+    "tags": [
+      "testing",
+      "release",
+      "ci",
+      "readiness"
+    ],
+    "variables": [
+      {
+        "name": "brief",
+        "description": "What is shipping, target platform, and critical flows.",
+        "example": "A browser inventory app; create, export, and update one record.",
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "description": "Observed build/test results and source references.",
+        "example": "Unit tests passed. Browser test not run. Billing provider not connected.",
+        "required": true
+      }
+    ],
+    "template": "Assess whether the release is ready using the evidence supplied. Do not perform any external actions.\n\nRelease:\n{brief}\nEvidence:\n{evidence}\n\nClassify each critical flow as verified, partially verified, failed, or unknown. Cite the actual evidence and say which checks were not run. Prioritize blockers by user harm and reversibility. For each blocker, give the smallest change, measurable acceptance test, and verification artifact. Return one GO, NO-GO, or INSUFFICIENT EVIDENCE verdict. Do not infer production readiness from passing unit tests alone.",
+    "best_practices": [
+      "Keep production, preview, and local evidence separate.",
+      "Treat unverified as unknown, not failed or working."
+    ]
+  },
+  {
+    "id": "compare_competitor_workflows",
+    "title": "Turn Competitor Research into a Feature",
+    "category": "product",
+    "description": "Extract useful workflow patterns and design a differentiated implementation.",
+    "tags": [
+      "competition",
+      "research",
+      "ux",
+      "features"
+    ],
+    "variables": [
+      {
+        "name": "brief",
+        "description": "Product goal and the user workflow under investigation.",
+        "example": "A mobile-first listing workspace that makes export readiness obvious.",
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "description": "Named competitor workflows, source notes, and limitations.",
+        "example": "Product A offers templates; Product B offers inventory filters. Neither was tested live.",
+        "required": true
+      }
+    ],
+    "template": "Use competitor patterns as evidence, not designs to copy.\n\nProduct and workflow:\n{brief}\n\nCompetitor evidence:\n{evidence}\n\nMap how each competitor helps the user finish the job. Distinguish observed behavior from marketing claims and unknowns. Identify shared table stakes, differentiators, and a friction point competitors leave unresolved. Propose three original approaches; choose the strongest and improve it once after a failure-mode review. Deliver a scope, mobile interaction sketch in words, testable criteria, and a short list of ideas you would deliberately not copy.",
+    "best_practices": [
+      "Cite the specific source for each competitor claim.",
+      "Reuse useful interaction patterns, not proprietary assets or text."
+    ]
+  }
+]

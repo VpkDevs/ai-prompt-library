@@ -3,58 +3,69 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 import json
+from pathlib import Path
 from typing import Sequence
 
 from .library import PromptLibrary
+from .studio_export import export_studio
+
+
+def _parse_assignment(raw: str) -> tuple[str, str]:
+    key, delimiter, value = raw.partition("=")
+    if not delimiter or not key:
+        raise argparse.ArgumentTypeError("Use nonempty key=value syntax")
+    return key, value
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Browse and render AI prompts.")
-    parser.add_argument("--library", default=None, help="Path to a prompt library JSON file.")
+    parser.add_argument("--library", type=Path, help="Path to a custom JSON catalog.")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers.add_parser("list", help="List prompt IDs and titles.")
+    subparsers.add_parser("validate", help="Check the selected catalog for template errors.")
 
-    subparsers.add_parser("list", help="List prompt ids and titles.")
-
-    search_parser = subparsers.add_parser("search", help="Search prompts.")
-    search_parser.add_argument("query")
-
-    show_parser = subparsers.add_parser("show", help="Show one prompt as JSON.")
-    show_parser.add_argument("prompt_id")
-
-    render_parser = subparsers.add_parser("render", help="Render a prompt template.")
-    render_parser.add_argument("prompt_id")
-    render_parser.add_argument("--var", action="append", default=[], help="Template value as key=value.")
+    search = subparsers.add_parser("search", help="Search prompts.")
+    search.add_argument("query")
+    show = subparsers.add_parser("show", help="Show one prompt as JSON.")
+    show.add_argument("prompt_id")
+    render = subparsers.add_parser("render", help="Render a prompt template.")
+    render.add_argument("prompt_id")
+    render.add_argument("--var", action="append", type=_parse_assignment, default=[], help="Template value as key=value.")
+    render.add_argument("--var-file", action="append", type=_parse_assignment, default=[], help="Read a UTF-8 value from key=path.")
+    studio = subparsers.add_parser("studio", help="Export an offline browser workbench.")
+    studio.add_argument("--output", type=Path, default=Path("prompt-studio.html"), help="New HTML output file.")
 
     args = parser.parse_args(argv)
-    library = PromptLibrary.load(args.library) if args.library else PromptLibrary.load()
-
-    if args.command == "list":
-        for prompt in library.all():
-            print(f"{prompt.id}\t{prompt.title}")
-        return 0
-    if args.command == "search":
-        for prompt in library.search(args.query):
-            print(f"{prompt.id}\t{prompt.title}")
-        return 0
-    if args.command == "show":
-        prompt = library.get(args.prompt_id)
-        print(json.dumps(prompt, default=lambda item: item.__dict__, indent=2))
-        return 0
-    if args.command == "render":
-        values = dict(_parse_assignment(item) for item in args.var)
-        print(library.get(args.prompt_id).render(**values))
-        return 0
-    return 1
-
-
-def _parse_assignment(raw: str) -> tuple[str, str]:
-    if "=" not in raw:
-        raise argparse.ArgumentTypeError("Variables must use key=value syntax")
-    key, value = raw.split("=", 1)
-    if not key:
-        raise argparse.ArgumentTypeError("Variable key cannot be empty")
-    return key, value
+    try:
+        library = PromptLibrary.load(args.library)
+        if args.command in ("list", "search"):
+            found = library.all() if args.command == "list" else library.search(args.query)
+            for item in found:
+                print(f"{item.id}\t{item.title}")
+        elif args.command == "show":
+            print(json.dumps(asdict(library.get(args.prompt_id)), ensure_ascii=False, indent=2))
+        elif args.command == "validate":
+            errors = library.validate()
+            if errors:
+                parser.exit(1, "\n".join(errors) + "\n")
+            print("Prompt library is valid.")
+        elif args.command == "render":
+            values = {}
+            for key, raw in args.var + args.var_file:
+                if key in values:
+                    raise ValueError(f"Duplicate template input: {key}")
+                values[key] = raw
+            for key, filename in args.var_file:
+                values[key] = Path(filename).read_text(encoding="utf-8")
+            print(library.get(args.prompt_id).render(**values))
+        elif args.command == "studio":
+            export_studio(library, args.output)
+            print(f"Exported {args.output}. Open it in a browser; no server is needed.")
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+    return 0
 
 
 if __name__ == "__main__":

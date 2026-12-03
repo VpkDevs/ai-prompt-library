@@ -1,10 +1,10 @@
 [project]
 name = "ai-prompt-library"
-version = "0.1.0"
+version = "0.2.0"
 description = "A curated prompt catalog with validation and CLI tooling."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "AI Prompt Library Contributors"}]
 
 [project.scripts]
@@ -15,8 +15,11 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["ai_prompt_library*"]
+
+[tool.setuptools.package-data]
+ai_prompt_library = ["catalog.json", "studio/*.html", "studio/*.css", "studio/*.js"]

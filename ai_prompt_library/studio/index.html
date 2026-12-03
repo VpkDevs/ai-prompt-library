@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<title>Prompt Studio | AI Prompt Library</title>
+<style><!-- STUDIO_CSS --></style>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="mast">
+  <div class="lockup"><span class="mark" aria-hidden="true">✦</span> PROMPT STUDIO</div>
+  <span class="local"><span></span> OFFLINE WORKSPACE</span>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">THE AI PROMPT LIBRARY / WORKBENCH</p>
+      <h1>Make the ask.<br><em>Make it better.</em></h1>
+      <p>Start from a tested template. Make it yours. Leave the model with a clear finish line.</p>
+    </div>
+    <div class="decoration" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div>
+  </section>
+  <section class="grid" id="workspace" aria-label="Prompt workspace">
+    <aside class="panel catalog">
+      <div class="heading"><span class="eyebrow">01 / PICK A STARTER</span><span class="counter" id="count"></span></div>
+      <label for="search">Search the catalog</label>
+      <input type="search" id="search" placeholder="Try release, meeting, or brainstorm…" autocomplete="off">
+      <label class="sr" for="category">Filter by category</label>
+      <select id="category"><option value="">All categories</option></select>
+      <ul id="cards" aria-label="Matching prompts"></ul>
+      <p id="empty" class="subtle" hidden>No prompts match. Try a different search or category.</p>
+    </aside>
+    <article class="panel editor" id="editor" aria-labelledby="prompt-title" hidden>
+      <div class="heading"><span class="eyebrow">02 / ADD YOUR CONTEXT</span><span class="counter" id="prompt-category"></span></div>
+      <h2 id="prompt-title"></h2><p class="subtle" id="description"></p>
+      <div class="inputbar"><button type="button" id="examples" class="ghost">Fill with sample inputs</button><button type="button" id="clear" class="ghost">Clear inputs</button></div>
+      <div id="inputs"></div>
+      <label class="switch"><input id="refine" type="checkbox"><span><strong>Add a second pass</strong><small>Ask the model to critique and improve its draft before delivery.</small></span></label>
+      <details><summary>Tips for a stronger result</summary><ul id="tips"></ul></details>
+      <div class="output">
+        <div class="heading"><label for="preview" class="eyebrow">03 / COMPILED PROMPT</label><span class="counter" id="progress"></span></div>
+        <p id="missing" class="subtle"></p>
+        <textarea id="preview" rows="10" readonly spellcheck="false"></textarea>
+        <div class="actions"><button type="button" class="primary" id="copy">Copy prompt</button><button type="button" class="ghost" id="download">Download .txt</button></div>
+        <p id="feedback" role="status"></p>
+      </div>
+    </article>
+  </section>
+</main>
+<footer>Inputs stay in this tab. No account, network request, or automatic save.</footer>
+<script id="catalog-json" type="application/json"><!-- STUDIO_DATA --></script>
+<script><!-- STUDIO_JS --></script>
+</body>
+</html>

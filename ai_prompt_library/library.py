@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+from importlib.resources import files
 from pathlib import Path
 import re
 from string import Formatter
 from typing import Iterable
 
-_DEFAULT_LIBRARY_PATH = Path(__file__).resolve().parents[1] / "prompts" / "library.json"
 _ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -42,18 +42,31 @@ class Prompt:
 
     @property
     def template_fields(self) -> set[str]:
-        return {
-            field_name
-            for _, field_name, _, _ in Formatter().parse(self.template)
-            if field_name
-        }
+        return {field for _, field in self.parts() if field is not None}
+
+    def parts(self) -> tuple[tuple[str, str | None], ...]:
+        """Compile literals and plain named variables; never traverse attributes."""
+        parts = []
+        for literal, field, spec, conversion in Formatter().parse(self.template):
+            if field is not None and (not _ID_PATTERN.fullmatch(field) or spec or conversion):
+                raise ValueError("Only plain named fields such as {topic} are supported")
+            parts.append((literal, field))
+        return tuple(parts)
 
     def render(self, **values: str) -> str:
         """Render the prompt template with supplied values."""
-        missing = sorted(self.template_fields - values.keys())
+        parts = self.parts()
+        fields = {field for _, field in parts if field is not None}
+        missing = sorted({
+            variable.name for variable in self.variables
+            if variable.required and variable.name in fields and not values.get(variable.name, "").strip()
+        } | (fields - self.variable_names))
         if missing:
             raise ValueError(f"Missing template values for: {', '.join(missing)}")
-        return self.template.format(**values)
+        unknown = sorted(values.keys() - fields)
+        if unknown:
+            raise ValueError(f"Unknown template values: {', '.join(unknown)}")
+        return "".join(literal + (values.get(field, "") if field is not None else "") for literal, field in parts)
 
 
 class PromptLibrary:
@@ -66,10 +79,19 @@ class PromptLibrary:
             raise ValueError("Prompt ids must be unique")
 
     @classmethod
-    def load(cls, path: str | Path = _DEFAULT_LIBRARY_PATH) -> "PromptLibrary":
-        with Path(path).open(encoding="utf-8") as prompt_file:
+    def load(cls, path: str | Path | None = None) -> "PromptLibrary":
+        source = Path(path) if path is not None else files("ai_prompt_library").joinpath("catalog.json")
+        with source.open(encoding="utf-8") as prompt_file:
             raw_prompts = json.load(prompt_file)
-        return cls(_parse_prompt(item) for item in raw_prompts)
+        if not isinstance(raw_prompts, list):
+            raise ValueError("Catalog must be a JSON array")
+        parsed_prompts = []
+        for index, item in enumerate(raw_prompts):
+            try:
+                parsed_prompts.append(_parse_prompt(item))
+            except (TypeError, ValueError, KeyError) as exc:
+                raise ValueError(f"Invalid catalog entry at index {index}: {exc}") from exc
+        return cls(parsed_prompts)
 
     def all(self) -> tuple[Prompt, ...]:
         return self._prompts
@@ -104,8 +126,15 @@ class PromptLibrary:
                 errors.append(f"{location}: title is required")
             if not prompt.template.strip():
                 errors.append(f"{location}: template is required")
-            undefined_fields = prompt.template_fields - prompt.variable_names
-            unused_variables = prompt.variable_names - prompt.template_fields
+            if len(prompt.variable_names) != len(prompt.variables):
+                errors.append(f"{location}: duplicate variable name")
+            try:
+                fields = prompt.template_fields
+            except ValueError as exc:
+                errors.append(f"{location}: {exc}")
+                continue
+            undefined_fields = fields - prompt.variable_names
+            unused_variables = prompt.variable_names - fields
             if undefined_fields:
                 errors.append(f"{location}: template fields are not declared: {sorted(undefined_fields)}")
             if unused_variables:
@@ -114,13 +143,30 @@ class PromptLibrary:
 
 
 def _parse_prompt(raw: dict) -> Prompt:
+    if not isinstance(raw, dict):
+        raise ValueError("expected an object")
+    for field in ("id", "title", "category", "description", "template"):
+        if not isinstance(raw.get(field), str):
+            raise ValueError(f"{field} must be text")
+    for field in ("tags", "best_practices"):
+        value = raw.get(field, [])
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            raise ValueError(f"{field} must be an array of strings")
+    if not isinstance(raw.get("variables", []), list):
+        raise ValueError("variables must be an array")
+    variables = tuple(PromptVariable(**variable) for variable in raw.get("variables", []))
+    for variable in variables:
+        if (not isinstance(variable.name, str) or not _ID_PATTERN.fullmatch(variable.name)
+            or not isinstance(variable.description, str) or not isinstance(variable.example, str)
+            or not isinstance(variable.required, bool)):
+            raise ValueError("variable names must be snake_case; descriptions and examples must be text; required must be true or false")
     return Prompt(
         id=raw["id"],
         title=raw["title"],
         category=raw["category"],
         description=raw["description"],
         tags=tuple(raw.get("tags", [])),
-        variables=tuple(PromptVariable(**variable) for variable in raw.get("variables", [])),
+        variables=variables,
         template=raw["template"],
         best_practices=tuple(raw.get("best_practices", [])),
     )
